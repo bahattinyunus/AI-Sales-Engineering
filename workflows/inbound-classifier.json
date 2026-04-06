@@ -1,0 +1,80 @@
+{
+  "name": "Inbound Email Classifier (Scenario B)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {
+          "customFilters": "is:unread"
+        }
+      },
+      "id": "1",
+      "name": "IMAP Email Trigger",
+      "type": "n8n-nodes-base.imap",
+      "typeVersion": 1,
+      "position": [100, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": "=[{\"role\": \"system\", \"content\": \"Classify this email response into one of these categories: 'Interested', 'Later', 'Not Interested', 'Wrong Person'. Return only the category name.\"}, {\"role\": \"user\", \"content\": \" + $node[\"IMAP Email Trigger\"].json[\"text\"] + \"}]"
+      },
+      "id": "2",
+      "name": "GPT-4 Classifier",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [300, 300]
+    },
+    {
+      "parameters": {
+        "dataType": "string",
+        "value1": "={{$node[\"GPT-4 Classifier\"].json[\"content\"]}}",
+        "rules": {
+          "rules": [
+            {
+              "value2": "Interested"
+            },
+            {
+              "value2": "Not Interested"
+            }
+          ]
+        }
+      },
+      "id": "3",
+      "name": "Route by Sentiment",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 1,
+      "position": [500, 300]
+    }
+  ],
+  "connections": {
+    "IMAP Email Trigger": {
+      "main": [
+        [
+          {
+            "node": "GPT-4 Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "GPT-4 Classifier": {
+      "main": [
+        [
+          {
+            "node": "Route by Sentiment",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "name": "LinkedIn Trigger Outreach (Template)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "linkedin-trigger",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{$node[\"Webhook\"].json[\"api_key\"]}}"
+            },
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "model",
+              "value": "claude-3-5-sonnet-20240620"
+            },
+            {
+              "name": "messages",
+              "value": "=[{\"role\": \"user\", \"content\": \"Write a congrats email for \" + $node[\"Webhook\"].json[\"person_name\"] + \" starting as \" + $node[\"Webhook\"].json[\"new_role\"] + \" at \" + $node[\"Webhook\"].json[\"company_name\"]}]"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "2",
+      "name": "Claude AI Personalization",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [450, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.instantly.ai/1/campaign/add-contact",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "api-key",
+              "value": "YOUR_INSTANTLY_API_KEY"
+            }
+          ]
+        },
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{$node[\"Webhook\"].json[\"email\"]}}"
+            },
+            {
+              "name": "first_name",
+              "value": "={{$node[\"Webhook\"].json[\"person_name\"]}}"
+            },
+            {
+              "name": "custom_variables",
+              "value": "={{ { personal_message: $node[\"Claude AI Personalization\"].json[\"content\"][0][\"text\"] } }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "3",
+      "name": "Push to Instantly",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [650, 300]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Claude AI Personalization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude AI Personalization": {
+      "main": [
+        [
+          {
+            "node": "Push to Instantly",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

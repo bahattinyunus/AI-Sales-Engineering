@@ -1,0 +1,85 @@
+{
+  "description": "Clay Webhook Integration to Instantly Campaign",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "clay-webhook",
+        "options": {}
+      },
+      "id": "1",
+      "name": "Clay Webhook Receiver",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [100, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$node[\"Clay Webhook Receiver\"].json[\"status\"]}}",
+              "value2": "enriched"
+            }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Check Enriched Status",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [300, 200]
+    },
+    {
+      "parameters": {
+        "resource": "contact",
+        "operation": "add",
+        "campaignId": "YOUR_CAMPAIGN_ID",
+        "email": "={{$node[\"Clay Webhook Receiver\"].json[\"email\"]}}",
+        "firstName": "={{$node[\"Clay Webhook Receiver\"].json[\"firstName\"]}}",
+        "lastName": "={{$node[\"Clay Webhook Receiver\"].json[\"lastName\"]}}",
+        "customVariables": {
+          "parameters": [
+            {
+              "name": "linkedin_profile",
+              "value": "={{$node[\"Clay Webhook Receiver\"].json[\"linkedin_url\"]}}"
+            },
+            {
+              "name": "ai_icebreaker",
+              "value": "={{$node[\"Clay Webhook Receiver\"].json[\"ai_gpt_icebreaker\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "3",
+      "name": "Push to Instantly API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [500, 100]
+    }
+  ],
+  "connections": {
+    "Clay Webhook Receiver": {
+      "main": [
+        [
+          {
+            "node": "Check Enriched Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Enriched Status": {
+      "main": [
+        [
+          {
+            "node": "Push to Instantly API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
