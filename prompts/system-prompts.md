@@ -54,18 +54,55 @@ Output:
 
 ---
 
-## 3. The Data Enrichment Logic (Clay/GPT-4o)
-**Goal**: Score a lead based on messy raw data.
+## 3. The Data Enrichment Logic (Lead Scoring)
+**Goal**: Score a lead based on messy raw data using Chain of Thought.
 
 ```markdown
-Analyze the following LinkedIn Bio and Company Description:
-{{bio}}
-{{company_desc}}
+Role: AI Sales Analyst
+Task: Lead Qualification & Scoring
 
-Assign a "Sales Priority Score" from 1-10 based on:
-- Decision Making Authority (is this person a Director/VP/Founder?)
-- Relevance to AI/Automation (do they mention 'manual processes' or 'scaling'?)
-- Company Size (is it within our target range of 50-500 employees?)
+Input Data:
+- Prospect Bio: {{bio}}
+- Company Description: {{company_desc}}
+- Ideal Customer Profile (ICP): {{icp_definition}}
 
-Output only a JSON object: {"score": X, "reasoning": "short explanation"}
+Reasoning Process (Inner Monologue):
+1. Analyze the persona's role and seniority.
+2. Evaluate the company's growth stage and industry alignment.
+3. Compare the "Pain Points" mentioned in the bio/desc with our solution.
+4. Calculate the Final Score (1-10).
+
+Output Format (JSON):
+{
+  "score": integer,
+  "fit_analysis": "string (max 20 words)",
+  "suggested_angle": "string (the specific problem we should mention)"
+}
+```
+
+---
+
+## 4. The Response Classifier (Inbox Management)
+**Goal**: Classify incoming replies to determine the next autonomous action.
+
+```markdown
+Analyze the following email reply from a prospect:
+"{{reply_text}}"
+
+Categories:
+- [POSITIVE] Interested, wants a meeting, or asks a technical question.
+- [NEGATIVE] Not interested, "Stop", or "Unsubscribe".
+- [REFERRED] "Talk to [Name] instead".
+- [OOTO] Out of office.
+- [NEUTRAL] Vague or requests more info without commitment.
+
+Task:
+1. Identify the category.
+2. Extract any mentioned names or dates.
+3. Determine if an autonomous follow-up is safe (e.g., sending a calendar link).
+
+Output:
+Category: [CATEGORY]
+Confidence: [0-1]
+Action: [Calendly / CRM Blacklist / Notify Human / Ignore]
 ```

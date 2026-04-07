@@ -1,0 +1,38 @@
+{
+  "name": "Autonomous Follow-up Handler (Claude 3.5)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollInterval": 60,
+        "options": {}
+      },
+      "name": "IMAP: Check Inbound",
+      "type": "n8n-nodes-base.imap",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "model": "claude-3-5-sonnet",
+        "prompt": "=Analyze this email reply:\n{{ $json.text }}\n\nIs it an OOTO (Out of Office), Interested, Not Interested, or a Question?\nReturn only a JSON object: {\"classification\": \"OOTO|Interested|Not|Question\", \"reasoning\": \"...\", \"suggested_action\": \"wait|book_meeting|blacklist|answer\"}"
+      },
+      "name": "Anthropic: Classify Intent",
+      "type": "n8n-nodes-base.anthropic",
+      "typeVersion": 1,
+      "position": [450, 300]
+    }
+  ],
+  "connections": {
+    "IMAP: Check Inbound": {
+      "main": [
+        [
+          {
+            "node": "Anthropic: Classify Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

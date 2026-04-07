@@ -20,13 +20,14 @@ In the modern world, "Cold Outreach" is not dying; only "low-resolution" communi
 ---
 
 ## 📌 İçindekiler / Table of Contents
-1.  [🧠 Kavramsal Mimari / Conceptual Architecture](#-kavramsal-mimari-conceptual-architecture)
-2.  [🛠 Teknik İstif / The Technical Stack](#-teknik-istif-the-technical-stack)
-3.  [📊 AI Sales Matrisi / The AI Sales Matrix](#-ai-sales-matrisi-the-ai-sales-matrix)
+1.  [🧠 Kavramsal Mimari / Conceptual Architecture](docs/architecture.md)
+2.  [🌊 Waterfall Enrichment / Veri Zenginleştirme](docs/waterfall-enrichment.md)
+3.  [📊 ROI Modelleme / ROI Modeling](docs/roi_modeling.md)
 4.  [🔄 Otonom İş Akışları / Autonomous Workflows](#-otonom-iş-akışları-autonomous-workflows)
-5.  [🎯 Prompt Mühendisliği / Prompt Engineering](#-prompt-mühendisliği-prompt-engineering)
-6.  [⚙️ Kurulum ve Gereksinimler / Setup & Requirements](#-kurulum-ve-gereksinimler-setup--requirements)
-7.  [🛡 Etik ve Güvenlik / Ethics & Security](#-etik-ve-güvenlik-ethics--security)
+5.  [🛡 Local LLM & Privacy / Gizlilik](docs/local-llm-sales.md)
+6.  [🎯 Prompt Mühendisliği / Prompt Engineering](prompts/system-prompts.md)
+7.  [⚙️ Python Araçları / Python Tooling](#-python-araçları-python-tooling)
+8.  [🛡 Etik ve Güvenlik / Ethics & Security](#-etik-ve-güvenlik-ethics--security)
 
 ---
 
@@ -82,25 +83,29 @@ graph LR
 ---
 
 ## 🔄 Otonom İş Akışları / Autonomous Workflows
+Gelişmiş n8n şablonları (`workflows/` dizini altında):
 
-### Senaryo A: LinkedIn Tetikleyici Outreach
-1. **Trigger:** Hedef şirkette yeni bir CTO ataması algılanır.
-2. **Context:** CTO'nun geçmişi ve şirketin mevcut tech-stack'i (BuiltWith API) analiz edilir.
-3. **Logic:** "Geçmişte X teknolojisini kullandığınızı biliyorum, mevcut şirketinizdeki Y geçişi için..." kurgusuyla LLM mesajı oluşturur.
+- **[ICP Scoring Engine](workflows/icp-scoring-engine.json):** Gelen leadleri ICP kriterlerine göre otonom olarak puanlar.
+- **[Response Handler](workflows/autonomous-followup-handler.json):** Gelen yanıtları sınıflandırır ve aksiyon alır (Claude 3.5 Sonnet).
+- **[LinkedIn Outreach](workflows/linkedin-trigger-outreach.json):** Tetikleyici bazlı LinkedIn otomasyonu.
+- **[Inbound Classifier](workflows/inbound-classifier.json):** Sıcak/Soğuk lead sınıflandırması.
 
-### Senaryo B: Gelen Yanıt (Inbound) Sınıflandırma
-Sistem, gelen mailleri otonom olarak okur.
-- **Sıcak Response:** GPT-4 takvimi (Calendly) gönderir.
-- **Red:** Kişiyi tüm listelerden otonom olarak çıkarır (Blacklist sync).
-- **Bilgi İsteği:** Modeller dokümantasyonunuzu okuyarak otonom teknik cevap verir.
+---
+
+## ⚙️ Python Araçları / Python Tooling
+Bu depo, satış mühendisliği süreçlerini otomatize eden yardımcı Python araçlarını içerir:
+
+- **[Lead Validator](tools/lead_validator.py):** E-posta sözdizimi ve MX kaydı doğrulaması.
+- **[Data Cleaner](tools/data_cleaner.py):** LinkedIn verilerini LLM bağlamına uygun hale getirmek için temizleme aracı (PhD, MBA, Emoji temizliği).
+- **[ROI Simulator](tools/simulator.py):** AI-driven satışın geleneksel yöntemlere göre maliyet avantajını hesaplar.
 
 ---
 
 ## 🎯 Prompt Mühendisliği / Prompt Engineering
 Bu depodaki prompts (`prompts/system-prompts.md`) sadece metin yazmak için değil, **karar vermek** içindir.
 
-- **Chain of Thought (Düşünce Zinciri):** Modele "Önce haberi analiz et, sonra problemi tanımla, en son maili yaz" komutu verilir.
-- **Variable Injection:** `{{last_news}}`, `{{linkedin_bio}}`, `{{tech_stack}}` gibi değişkenlerle modelin halüsinasyon görmesi engellenir.
+- **[System Prompts](prompts/system-prompts.md):** Karar verici ve sınıflandırıcı ajanlar için sistem talimatları.
+- **[Outreach Templates](prompts/outreach-templates.md):** Persona bazlı (Founder, Engineer) hiper-bağlamsal mesaj şablonları.
 
 ---
 

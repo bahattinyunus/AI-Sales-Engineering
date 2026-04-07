@@ -19,9 +19,10 @@ We love your input! We want to make contributing to this project as easy and tra
 In short, when you submit code contributions, you cede any copyright interest in those contributions to the project, and they will be licensed under the MIT License.
 
 ## Use a Consistent Coding Style
-- Go for 4 spaces for Python.
-- JSON templates should be pretty-printed.
-- Markdown documentation should be concise and professional.
+- **Python**: Follow PEP 8. Use `ruff` for linting.
+- **n8n Workflows**: JSON templates must be pretty-printed and include "Sticky Notes" for documentation.
+- **Prompts**: Must follow the "Chain of Thought" structure and include variables in `{{brackets}}`.
+- **Markdown**: Use GitHub-style alerts and Mermaid diagrams for architecture.
 
 ## Report bugs using GitHub's [issue tracker](https://github.com/arch-yunus/AI-Sales-Engineering/issues)
 We use GitHub issues to track public bugs. Report a bug by opening a new issue; it's that easy!

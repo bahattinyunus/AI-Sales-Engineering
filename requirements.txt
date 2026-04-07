@@ -10,3 +10,6 @@ anthropic==0.31.1
 # Data Scrapers (optional depends on depth)
 beautifulsoup4==4.12.3
 playwright==1.45.0
+
+# Utilities
+dnspython==2.6.1

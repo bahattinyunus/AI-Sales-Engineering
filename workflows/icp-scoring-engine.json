@@ -1,0 +1,85 @@
+{
+  "name": "ICP Scoring Engine (v2)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "score-lead",
+        "options": {}
+      },
+      "name": "Webhook: Receive Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "model": "gpt-4o",
+        "messages": {
+          "message": [
+            {
+              "role": "system",
+              "content": "You are a Sales Analyst. Score this lead (1-10) based on its ICP fit for an AI Sales Engineering agency."
+            },
+            {
+              "role": "user",
+              "content": "=Lead Data:\nName: {{ $json.name }}\nBio: {{ $json.bio }}\nCompany: {{ $json.company_description }}"
+            }
+          ]
+        },
+        "jsonOutput": true
+      },
+      "name": "OpenAI: Score Fit",
+      "type": "n8n-nodes-base.openAi",
+      "typeVersion": 1,
+      "position": [450, 300],
+      "credentials": {
+        "openAiApi": {
+          "id": "1",
+          "name": "OpenAI Account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "number": [
+            {
+              "value1": "={{ $json.score }}",
+              "operation": "larger",
+              "value2": 7
+            }
+          ]
+        }
+      },
+      "name": "If: High Priority",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [700, 300]
+    }
+  ],
+  "connections": {
+    "Webhook: Receive Lead": {
+      "main": [
+        [
+          {
+            "node": "OpenAI: Score Fit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI: Score Fit": {
+      "main": [
+        [
+          {
+            "node": "If: High Priority",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
