@@ -140,3 +140,7 @@ Bu depo canlı bir organizmadır. Yeni mimariler, n8n JSON'ları veya prompt şa
 ---
 
 *“Mühendislik, sorunları çözme sanatıdır. Satış ise doğru sorunu bulma sanatı. AI-Sales-Engineering ikisinin kesişimidir.”*
+
+<p align="center">
+  <sub>Design by <strong>Arat Dynamics</strong></sub>
+</p>
